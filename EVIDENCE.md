@@ -52,3 +52,31 @@ content-type: application/json
 - Monthly cost: USD 0.005800.
 - Over-quota request: HTTP 429 with quota_exceeded.
 - Different request body using an existing idempotency key: HTTP 409.
+
+## Final acceptance test coverage
+
+The following automated tests passed:
+```text
+tests/test_metering.py::test_idempotent_and_hash_conflict
+tests/test_metering.py::test_quota_boundary
+tests/test_metering.py::test_token_boundary_and_payment_required
+tests/test_metering.py::test_pricing_and_category_subsets
+tests/test_metering.py::test_tenant_isolation_and_auth
+tests/test_stripe.py::test_forged_stripe_webhook_rejected
+tests/test_stripe.py::test_signed_checkout_event_is_idempotent_and_upgrades
+tests/test_stripe.py::test_subscription_change_and_cancel
+tests/test_stripe.py::test_valid_signed_webhook_and_replay
+
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /usr/local/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+9 tests collected in 0.00s
+```
+
+Automated acceptance tests: 9 passed.
+Includes exact quota boundaries, cached/reasoning-token pricing,
+tenant isolation, Stripe subscription synchronization,
+signature verification, and signed webhook replay handling.
