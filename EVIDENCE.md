@@ -19,3 +19,36 @@ Run Stripe CLI in a separate terminal: `stripe listen --forward-to localhost:800
 
 ## 6. Worker, migrations, safety, documentation
 Capture `docker compose ps`, `alembic current`, a worker log showing a quota alert, `.env` ignored (`git check-ignore .env`), and a successful `docker compose exec -T api pytest -q` run. If anything fails, record failure and fix before checking it off.
+
+## Verified integration tests — November 27, 2026
+
+### Automated test suite
+```text
+.........                                                                [100%]
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /usr/local/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+9 passed, 1 warning in 1.78s
+```
+
+### Forged Stripe webhook rejection
+```text
+HTTP/1.1 400 Bad Request
+date: Fri, 27 Nov 2026 09:45:29 GMT
+server: uvicorn
+content-length: 49
+content-type: application/json
+
+{"detail":"Invalid webhook signature or payload"}
+```
+
+### Observed manual API results
+- Stripe Checkout: Free to Pro, subscription active.
+- Pro limits: 10,000 API calls and 1,000,000 tokens.
+- Duplicate metering request: 1 API call and 1,500 tokens recorded.
+- Monthly cost: USD 0.005800.
+- Over-quota request: HTTP 429 with quota_exceeded.
+- Different request body using an existing idempotency key: HTTP 409.
